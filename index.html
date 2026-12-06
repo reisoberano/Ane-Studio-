@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17131f">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Ane Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#111019;--panel:#1d1a28;--line:#373044;--pink:#e6a4c5;--muted:#b8afc2}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#20172a,#111019 55%);color:#f8f3fa;font:16px system-ui,sans-serif}
+header{padding:24px 18px 12px;max-width:900px;margin:auto}h1{margin:0;font-size:28px;letter-spacing:.3px}header p{margin:6px 0;color:var(--muted)}
+main{max-width:900px;margin:auto;padding:12px 16px 100px}.tabs{display:flex;gap:8px;overflow:auto;padding:8px 0 16px}
+button,.tab{border:1px solid var(--line);border-radius:13px;padding:11px 14px;background:var(--panel);color:#fff;font:inherit;cursor:pointer}
+.tab.active,.primary{background:#754568;border-color:#a96a91}.card{background:#1b1824;border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0}
+h2{font-size:19px;margin:0 0 10px}p{line-height:1.5}.muted{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}.tile{background:#272231;border:1px solid var(--line);border-radius:14px;padding:13px;min-height:90px}
+.tile b{display:block;margin-bottom:5px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#100e17;color:#fff;margin:6px 0 12px;font:inherit}
+label{font-size:14px;color:var(--muted)}.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.photo{background:#211d2b;border:1px solid var(--line);border-radius:14px;overflow:hidden}.photo img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.photo div{padding:9px}.photo button{padding:7px 10px;font-size:13px}
+.hidden{display:none!important}.notice{border-left:3px solid var(--pink);padding:10px 12px;background:#29202d;border-radius:8px;color:#e9dce9;font-size:14px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#15121deF;border-top:1px solid var(--line);padding:10px;text-align:center;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header><h1>Ane Studio</h1><p>Seu espaço privado para organizar referências e imagens da Ane.</p></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="inicio">Início</button><button class="tab" data-tab="criar">Criar</button><button class="tab" data-tab="galeria">Galeria</button><button class="tab" data-tab="referencias">Referências</button>
+</nav>
+<section id="inicio">
+<div class="card"><h2>Bem-vindo ao Ane Studio</h2><p>Esta primeira versão organiza suas imagens no próprio navegador do aparelho. A geração por IA e a sincronização automática na nuvem serão conectadas numa próxima etapa.</p><div class="notice">Privacidade: as imagens adicionadas ficam neste navegador. Evite usar aparelho compartilhado sem bloqueio de tela.</div></div>
+<div class="grid"><div class="tile"><b>Referências</b><span class="muted">Guarde imagens-base da personagem.</span></div><div class="tile"><b>Galeria</b><span class="muted">Organize e favorite resultados.</span></div><div class="tile"><b>Backup</b><span class="muted">Exporte seus dados para guardar uma cópia.</span></div></div>
+<div class="card"><h2>Comece por aqui</h2><p>Adicione uma referência visual da Ane ou importe imagens para sua galeria.</p><div class="actions"><button class="primary" onclick="showTab('referencias')">Adicionar referência</button><button onclick="showTab('galeria')">Abrir galeria</button></div></div>
+</section>
+<section id="criar" class="hidden">
+<div class="card"><h2>Montar uma ideia</h2><p class="muted">O formulário ajuda a preparar a descrição. A geração de imagens ainda não está conectada nesta versão.</p>
+<label>Roupa</label><select id="outfit"><option>Conjunto fitness opaco</option><option>Vestido casual</option><option>Pijama ou camisola</option><option>Lingerie não explícita, com cobertura adequada</option><option>Look de praia</option></select>
+<label>Cenário</label><select id="scene"><option>Academia moderna</option><option>Quarto aconchegante</option><option>Estúdio fotográfico</option><option>Praia ao entardecer</option><option>Ambiente urbano</option></select>
+<label>Pose / enquadramento</label><select id="pose"><option>Retrato de frente, sorriso natural</option><option>Selfie diante do espelho</option><option>Em pé, pose editorial</option><option>Sentada, pose descontraída</option></select>
+<label>Observações</label><textarea id="notes" rows="3" placeholder="Ex.: manter óculos pretos e cabelo longo ondulado"></textarea>
+<button class="primary" onclick="makePrompt()">Montar descrição</button><textarea id="prompt" rows="5" placeholder="Sua descrição aparecerá aqui..." readonly></textarea><button onclick="copyPrompt()">Copiar descrição</button>
+</div>
+</section>
+<section id="galeria" class="hidden">
+<div class="card"><h2>Galeria</h2><p class="muted">Imagens salvas neste navegador.</p><label>Adicionar imagens</label><input id="galleryFiles" type="file" accept="image/*" multiple><div class="actions"><button onclick="exportBackup()">Exportar backup</button><label class="tab">Importar backup<input id="importFile" type="file" accept="application/json" hidden></label></div></div>
+<div id="galleryGrid" class="photo-grid"></div><p id="emptyGallery" class="muted">Ainda não há imagens na galeria.</p>
+</section>
+<section id="referencias" class="hidden">
+<div class="card"><h2>Referências da Ane</h2><p class="muted">Adicione imagens que ajudem a manter consistentes os traços visuais da personagem.</p><label>Adicionar referência</label><input id="referenceFiles" type="file" accept="image/*" multiple></div>
+<div id="referenceGrid" class="photo-grid"></div><p id="emptyRefs" class="muted">Nenhuma referência adicionada.</p>
+</section>
+</main>
+<footer>Protótipo local • Geração por IA e nuvem ainda não conectadas</footer>
+<script>
+const DB='ane-studio-db', STORE='images'; let db;
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id',autoIncrement:true});r.onsuccess=()=>{db=r.result;resolve()};r.onerror=()=>reject(r.error)})}
+function all(){return new Promise((res,rej)=>{const q=db.transaction(STORE).objectStore(STORE).getAll();q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+function put(v){return new Promise((res,rej)=>{const q=db.transaction(STORE,'readwrite').objectStore(STORE).add(v);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+function del(id){return new Promise((res,rej)=>{const q=db.transaction(STORE,'readwrite').objectStore(STORE).delete(id);q.onsuccess=()=>res();q.onerror=()=>rej(q.error)})}
+function showTab(t){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(t).classList.remove('hidden');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));if(t==='galeria'||t==='referencias')render()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+async function addFiles(files,kind){for(const f of files){if(!f.type.startsWith('image/'))continue;const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});await put({name:f.name,kind,data,created:Date.now()})}render()}
+document.getElementById('galleryFiles').onchange=e=>addFiles(e.target.files,'gallery');
+document.getElementById('referenceFiles').onchange=e=>addFiles(e.target.files,'reference');
+async function render(){const items=await all();for(const [kind,gridId,emptyId] of [['gallery','galleryGrid','emptyGallery'],['reference','referenceGrid','emptyRefs']]){const list=items.filter(x=>x.kind===kind),grid=document.getElementById(gridId);grid.innerHTML='';document.getElementById(emptyId).classList.toggle('hidden',list.length>0);list.forEach(x=>{const el=document.createElement('article');el.className='photo';const img=document.createElement('img');img.src=x.data;img.alt=x.name;const box=document.createElement('div');box.innerHTML='<div class="muted"></div><button>Excluir</button>';box.querySelector('div').textContent=x.name;box.querySelector('button').onclick=async()=>{if(confirm('Excluir esta imagem?')){await del(x.id);render()}};el.append(img,box);grid.append(el)})}}
+function makePrompt(){const p=`Retrato de uma personagem feminina adulta fictícia chamada Ane. Preservar os traços visuais das imagens de referência fornecidas: cabelo longo e escuro ondulado, óculos pretos retangulares, olhos claros aparentes e sorriso natural. Roupa: ${outfit.value}. Cenário: ${scene.value}. Pose: ${pose.value}. ${notes.value}. Fotografia editorial realista, composição elegante e não explícita.`;document.getElementById('prompt').value=p}
+async function copyPrompt(){const p=document.getElementById('prompt').value;if(p)await navigator.clipboard.writeText(p)}
+async function exportBackup(){const items=await all();const blob=new Blob([JSON.stringify(items)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ane-studio-backup.json';a.click();URL.revokeObjectURL(a.href)}
+document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());for(const x of data){delete x.id;await put(x)}alert('Backup importado.');render()}catch{alert('Não foi possível ler esse backup.')}};
+openDB().then(render).catch(()=>alert('Não foi possível abrir o armazenamento local neste navegador.'));
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

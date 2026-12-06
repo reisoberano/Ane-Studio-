@@ -1,0 +1,24 @@
+ANE STUDIO — PRIMEIRA VERSÃO
+
+O que funciona:
+- Navegação entre Início, Criar, Galeria e Referências.
+- Adição e exclusão de imagens.
+- Armazenamento local no navegador usando IndexedDB.
+- Exportação e importação de backup JSON.
+- Montagem e cópia de uma descrição de imagem.
+
+O que ainda NÃO está conectado:
+- Geração de imagens por IA.
+- Sincronização automática com a nuvem.
+- Login, senha própria e sincronização entre dispositivos.
+
+IMPORTANTE:
+1. Não coloque uma chave da OpenAI neste projeto de navegador.
+2. A geração deverá chamar um servidor seguro; a chave fica somente no servidor.
+3. Para instalar como PWA no Android, publique os arquivos em hospedagem HTTPS e abra o endereço no Chrome. Depois use o menu do Chrome > "Instalar app" ou "Adicionar à tela inicial".
+4. O armazenamento local depende dos dados do navegador. Exporte backups regularmente. A nuvem será adicionada na próxima etapa, com autenticação e regras de acesso.
+
+Arquivos:
+- index.html: aplicativo
+- manifest.webmanifest: configuração instalável
+- sw.js: cache básico para uso offline

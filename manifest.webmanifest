@@ -1,0 +1,9 @@
+{
+  "name": "Ane Studio",
+  "short_name": "Ane Studio",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111019",
+  "theme_color": "#17131f",
+  "icons": []
+}
